@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",   // Statik HTML/CSS/JS üretir — Node.js gereksiz
+  trailingSlash: true, // Nginx uyumluluğu için
 };
 
 export default nextConfig;
