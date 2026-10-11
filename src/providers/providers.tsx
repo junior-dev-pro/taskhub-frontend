@@ -1,10 +1,11 @@
 "use client";
-
+import { AuthProvider } from "@/providers/AuthProvider";
 import { HeroUIProvider } from "@heroui/system";
 import {
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
+import { Toaster } from "sonner";
 
 const queryClient = new QueryClient();
 
@@ -16,7 +17,10 @@ export default function Providers({
   return (
     <HeroUIProvider>
       <QueryClientProvider client={queryClient}>
-        {children}
+        <AuthProvider>
+          <Toaster position="top-right" richColors />
+          {children}
+        </AuthProvider>
       </QueryClientProvider>
     </HeroUIProvider>
   );

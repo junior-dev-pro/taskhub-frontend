@@ -1,6 +1,6 @@
 "use client";
+
 import { useState } from "react";
-import { Card, Button } from "@heroui/react";
 import { useDeleteUser, useUpdateUser } from "@/hooks/useUsers";
 import type { UserFormData } from "@/types/user";
 
@@ -11,107 +11,129 @@ type UserCardProps = {
   email: string;
 };
 
+const roleColors: Record<string, string> = {
+  admin: "bg-purple-500/10 text-purple-400 border-purple-500/20",
+  user: "bg-blue-500/10 text-blue-400 border-blue-500/20",
+  manager: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+};
+
 export default function UserCard({ id, name, role, email }: UserCardProps) {
-  const { mutate: deleteUser, isPending: isDeleting } = useDeleteUser(); const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
+  const { mutate: deleteUser, isPending: isDeleting } = useDeleteUser();
+  const { mutate: updateUser, isPending: isUpdating } = useUpdateUser();
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(name);
   const [editRole, setEditRole] = useState(role);
   const [editEmail, setEditEmail] = useState(email);
+
+  const initials = name
+    ?.split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  const roleClass = roleColors[role?.toLowerCase()] ?? "bg-zinc-500/10 text-zinc-400 border-zinc-500/20";
+
   const handleDelete = () => {
     if (confirm(`"${name}" kullanıcısını silmek istediğine emin misin?`)) {
-      // Silme mutation'ına sadece id gönderiyoruz
       deleteUser(id);
     }
   };
-  const handleEdit = () => {
-    // Kartı düzenleme moduna alıyoruz
-    setIsEditing(true);
+
+  const handleSave = () => {
+    const body: UserFormData = { name: editName, role: editRole, email: editEmail };
+    updateUser({ id, body }, { onSuccess: () => setIsEditing(false) });
   };
+
   const handleCancel = () => {
     setEditName(name);
     setEditRole(role);
     setEditEmail(email);
     setIsEditing(false);
   };
-  const handleSave = () => {
-    const body: UserFormData = {
-      name: editName,
-      role: editRole,
-      email: editEmail,
-    };
-    updateUser({ id, body, }, { onSuccess: () => { setIsEditing(false); }, });
-  };
+
   return (
-    <Card className="w-[320px] p-6 bg-zinc-900 border border-zinc-800 shadow-2xl hover:scale-105 hover:border-cyan-500 transition-all duration-300 rounded-2xl">
+    <div className="w-[300px] bg-zinc-900/60 backdrop-blur-sm border border-zinc-800/60 rounded-2xl p-6 hover:border-zinc-700/60 hover:bg-zinc-900/80 transition-all duration-300 group shadow-xl hover:shadow-2xl hover:-translate-y-1">
       {isEditing ? (
-        // Düzenleme modu açıksa inputları gösteriyoruz
-        <div className="flex flex-col gap-4">
+        /* Düzenleme Modu */
+        <div className="flex flex-col gap-3">
+          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">Düzenle</p>
+
           <input
             value={editName}
-            onChange={(event) => setEditName(event.target.value)}
-            placeholder="İsim"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none"
+            onChange={(e) => setEditName(e.target.value)}
+            placeholder="Ad Soyad"
+            className="w-full bg-zinc-800/50 border border-zinc-700 text-white placeholder-zinc-500 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           />
-
           <input
             value={editRole}
-            onChange={(event) => setEditRole(event.target.value)}
+            onChange={(e) => setEditRole(e.target.value)}
             placeholder="Rol"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none"
+            className="w-full bg-zinc-800/50 border border-zinc-700 text-white placeholder-zinc-500 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           />
-
           <input
             value={editEmail}
-            onChange={(event) => setEditEmail(event.target.value)}
-            placeholder="Email"
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-white outline-none"
+            onChange={(e) => setEditEmail(e.target.value)}
+            placeholder="E-posta"
+            className="w-full bg-zinc-800/50 border border-zinc-700 text-white placeholder-zinc-500 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
           />
 
-          <div className="flex gap-3">
-            <Button
-              className="bg-cyan-500 text-black font-medium"
-              isDisabled={isUpdating}
-              onPress={handleSave}
+          <div className="flex gap-2 pt-1">
+            <button
+              onClick={handleSave}
+              disabled={isUpdating}
+              className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium py-2 rounded-xl transition-all"
             >
               {isUpdating ? "Kaydediliyor..." : "Kaydet"}
-            </Button>
-
-            <Button
-              className="border border-zinc-600 text-white"
-              isDisabled={isUpdating}
-              onPress={handleCancel}
+            </button>
+            <button
+              onClick={handleCancel}
+              disabled={isUpdating}
+              className="flex-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-sm font-medium py-2 rounded-xl transition-all"
             >
               İptal
-            </Button>
+            </button>
           </div>
         </div>
       ) : (
-        // Normal mod açıksa kullanıcı bilgilerini gösteriyoruz
+        /* Normal Mod */
         <>
-          <h2 className="text-2xl font-bold text-white">{name}</h2>
+          {/* Avatar + Bilgi */}
+          <div className="flex items-start gap-4 mb-5">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 shadow-lg shadow-blue-500/20">
+              {initials}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-white font-semibold text-base truncate">{name}</h2>
+              <p className="text-zinc-500 text-xs truncate mt-0.5">{email}</p>
+            </div>
+          </div>
 
-          <p className="mt-2 text-cyan-400 font-medium">{role}</p>
+          {/* Rol Badge */}
+          <div className="mb-5">
+            <span className={`inline-flex items-center px-2.5 py-1 rounded-lg border text-xs font-medium ${roleClass}`}>
+              {role}
+            </span>
+          </div>
 
-          <p className="mt-4 text-zinc-400 text-sm">{email}</p>
-
-          <div className="mt-4 flex gap-3">
-            <Button
-              className="bg-cyan-500 text-black font-medium"
-              onPress={handleEdit}
+          {/* Aksiyonlar */}
+          <div className="flex gap-2 border-t border-zinc-800/60 pt-4">
+            <button
+              onClick={() => setIsEditing(true)}
+              className="flex-1 text-zinc-400 hover:text-white bg-zinc-800/50 hover:bg-zinc-700/60 text-sm py-2 rounded-xl transition-all font-medium"
             >
               Düzenle
-            </Button>
-
-            <Button
-              className="border border-red-500 text-red-400"
-              isDisabled={isDeleting}
-              onPress={handleDelete}
+            </button>
+            <button
+              onClick={handleDelete}
+              disabled={isDeleting}
+              className="flex-1 text-red-400 hover:text-red-300 bg-red-500/5 hover:bg-red-500/10 border border-red-500/20 hover:border-red-500/40 text-sm py-2 rounded-xl transition-all font-medium disabled:opacity-50"
             >
               {isDeleting ? "Siliniyor..." : "Sil"}
-            </Button>
+            </button>
           </div>
         </>
       )}
-    </Card>
+    </div>
   );
 }
