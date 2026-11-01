@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { forgotPassword } from "@/services/auth.service";
@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
         
         const result = forgotPasswordSchema.safeParse({ email });
         if (!result.success) {
-            result.error.errors.forEach((err) => toast.error(err.message));
+            result.error.issues.forEach((err) => toast.error(err.message));
             return;
         }
 

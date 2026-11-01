@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -38,7 +38,7 @@ function ResetPasswordForm() {
 
         const result = resetPasswordSchema.safeParse(form);
         if (!result.success) {
-            result.error.errors.forEach((err) => toast.error(err.message));
+            result.error.issues.forEach((err) => toast.error(err.message));
             return;
         }
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ export default function RegisterPage() {
         e.preventDefault();
         const result = registerSchema.safeParse(form);
         if (!result.success) {
-            result.error.errors.forEach((err) => toast.error(err.message));
+            result.error.issues.forEach((err) => toast.error(err.message));
             return;
         }
         setLoading(true);
